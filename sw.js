@@ -2,7 +2,7 @@
  * Shell cache is VERSIONED (bump SHELL_VERSION on every content change).
  * Tile cache is UNVERSIONED so users never re-download maps for an app update.
  */
-var SHELL_VERSION = 'v2';
+var SHELL_VERSION = 'v3';
 var SHELL_CACHE = 'bvw-shell-' + SHELL_VERSION;
 var TILE_CACHE = 'bvw-tiles';
 

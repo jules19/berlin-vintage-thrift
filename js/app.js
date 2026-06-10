@@ -128,7 +128,7 @@
     var lg = document.getElementById('map-legend');
     lg.innerHTML = '<div class="lg"><span class="dot" style="background:' + c.color + '"></span><b>' +
       esc(c.name) + '</b></div>' +
-      '<div>' + esc(c.distanceKm) + ' km · ' + c.stops.filter(function (s) { return s.kind !== 'story'; }).length +
+      '<div>' + esc(c.distanceKm) + ' · ' + c.stops.filter(function (s) { return s.kind !== 'story'; }).length +
       ' stops · ★ story · ✨ gem</div>' +
       '<div>' + esc(c.start.station) + ' → ' + esc(c.end.station) + '</div>';
   }
@@ -186,6 +186,12 @@
   }, { passive: true });
 
   /* ---------- walks screen ---------- */
+  function visitedChip(c) {
+    var visitable = c.stops.filter(function (s) { return s.kind !== 'story'; });
+    var done = visitable.filter(function (s) { return state.visited[s.id]; }).length;
+    if (!done) return '';
+    return '<span class="tagchip" style="color:var(--green)">✓ ' + done + '/' + visitable.length + ' visited</span>';
+  }
   function renderWalks() {
     var box = document.getElementById('walks-list');
     box.innerHTML = '';
@@ -195,9 +201,10 @@
       '<h2>' + esc(c.name) + '</h2></div>' +
       '<div class="muted">' + c.summary + '</div>' +
       '<div class="walk-meta">' +
-      '<span class="tagchip">🚶 ' + esc(c.distanceKm) + ' km</span>' +
+      '<span class="tagchip">🚶 ' + esc(c.distanceKm) + '</span>' +
       '<span class="tagchip">⏱ ' + esc(c.timeHint) + '</span>' +
       '<span class="tagchip">🚇 ' + esc(c.start.station) + ' → ' + esc(c.end.station) + '</span>' +
+      visitedChip(c) +
       '</div>' +
       (c.sundayNote ? '<div class="tip" style="margin-top:10px">📅 ' + c.sundayNote + '</div>' : '');
     box.appendChild(head);
