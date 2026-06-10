@@ -2,7 +2,7 @@
  * Shell cache is VERSIONED (bump SHELL_VERSION on every content change).
  * Tile cache is UNVERSIONED so users never re-download maps for an app update.
  */
-var SHELL_VERSION = 'v1';
+var SHELL_VERSION = 'v2';
 var SHELL_CACHE = 'bvw-shell-' + SHELL_VERSION;
 var TILE_CACHE = 'bvw-tiles';
 
@@ -41,7 +41,9 @@ self.addEventListener('activate', function (e) {
 });
 
 function isTile(url) {
-  return /tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png/.test(url);
+  // OSM tiles, or the same-origin /tiles/ path used by the hermetic test harness
+  return /tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png/.test(url) ||
+         /\/tiles\/\d+\/\d+\/\d+\.png/.test(url);
 }
 
 self.addEventListener('fetch', function (e) {

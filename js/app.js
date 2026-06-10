@@ -3,7 +3,9 @@
   'use strict';
 
   var D = window.WALK_DATA;
-  var TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  // localStorage override exists for hermetic testing (see research/NOTES.md)
+  var TILE_BASE = localStorage.getItem('bvw-tile-base') || 'https://tile.openstreetmap.org';
+  var TILE_URL = TILE_BASE + '/{z}/{x}/{y}.png';
   var AVG_TILE_KB = 16; // realistic OSM average for streets at z13-17
 
   /* ---------- state ---------- */
@@ -91,7 +93,7 @@
     var visited = state.visited[stop.id];
     var label = stop.kind === 'story' ? '★' : String(idx);
     return '<div class="pin kind-' + esc(stop.kind) + (visited ? ' visited' : '') +
-      '" style="background:' + color + '">' + label + '</div>';
+      (stop.gem ? ' gem' : '') + '" style="background:' + color + '">' + label + '</div>';
   }
 
   function renderMap() {
@@ -127,7 +129,7 @@
     lg.innerHTML = '<div class="lg"><span class="dot" style="background:' + c.color + '"></span><b>' +
       esc(c.name) + '</b></div>' +
       '<div>' + esc(c.distanceKm) + ' km · ' + c.stops.filter(function (s) { return s.kind !== 'story'; }).length +
-      ' stops · ★ = story stop</div>' +
+      ' stops · ★ story · ✨ gem</div>' +
       '<div>' + esc(c.start.station) + ' → ' + esc(c.end.station) + '</div>';
   }
 
@@ -145,7 +147,8 @@
     var visited = !!state.visited[stop.id];
     var html = '';
     html += '<div class="muted small">' + kindIcon(stop.kind) + ' ' + esc(stop.kindLabel || stop.kind) +
-      (stop.price ? ' · ' + esc(stop.price) : '') + '</div>';
+      (stop.price ? ' · ' + esc(stop.price) : '') +
+      (stop.gem ? ' · ✨ lesser-known gem' : '') + '</div>';
     html += '<h2>' + esc(stop.name) + '</h2>';
     if (stop.address) html += '<div class="addr">' + esc(stop.address) + '</div>';
     if (stop.hours) html += '<div class="hours">🕐 ' + esc(stop.hours) +
@@ -207,7 +210,7 @@
       var label = stop.kind === 'story' ? '★' : String(shopIdx);
       row.innerHTML =
         '<div class="stop-num" style="background:' + c.color + '">' + label + '</div>' +
-        '<div><div class="stop-name">' + esc(stop.name) + '</div>' +
+        '<div><div class="stop-name">' + esc(stop.name) + (stop.gem ? ' ✨' : '') + '</div>' +
         '<div class="stop-sub"><span class="kind-icon">' + kindIcon(stop.kind) + '</span>' +
         esc(stop.kindLabel || stop.kind) +
         (stop.walkNote ? ' · ' + esc(stop.walkNote) : '') + '</div></div>';
@@ -276,7 +279,7 @@
     for (var z = 13; z <= 17; z++) {
       var r = tileRange(b, z);
       for (var x = r.x0; x <= r.x1; x++) for (var y = r.y0; y <= r.y1; y++) {
-        urls.push('https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png');
+        urls.push(TILE_BASE + '/' + z + '/' + x + '/' + y + '.png');
       }
     }
     return urls;
@@ -287,7 +290,7 @@
     for (var z = 10; z <= 12; z++) {
       var r = tileRange(b, z);
       for (var x = r.x0; x <= r.x1; x++) for (var y = r.y0; y <= r.y1; y++) {
-        urls.push('https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png');
+        urls.push(TILE_BASE + '/' + z + '/' + x + '/' + y + '.png');
       }
     }
     return urls;

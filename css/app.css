@@ -89,6 +89,7 @@ h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
   border: 2px solid #16121d; box-shadow: 0 2px 6px rgba(0,0,0,.5);
 }
 .pin.visited { opacity: .45; }
+.pin.gem { box-shadow: 0 0 0 3px rgba(243,238,233,.85), 0 2px 6px rgba(0,0,0,.5); }
 .pin.kind-story { border-radius: 6px; font-size: 12px; }
 .pin.kind-market { border-radius: 50%; }
 
